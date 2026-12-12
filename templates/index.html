@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FixTrack | Maintenance Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='CSS/style.css') }}">
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">🔧</div>
+                <span>FixTrack</span>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="#dashboard" class="nav-link active" id="dashboardNav">
+                    <span>⌂</span> Dashboard
+                </a>
+
+                <a href="#requests" class="nav-link" id="requestsNav">
+                    <span>☷</span> All requests
+                </a>
+
+                <button class="nav-link" id="newRequestNav">
+                    <span>＋</span> New request
+                </button>
+
+                <a href="#reports" class="nav-link" id="reportsNav">
+                    <span>▥</span> Reports
+                </a>
+
+            </nav>
+
+            <div class="sidebar-help">
+                <h4>Need help?</h4>
+                <p>Report a problem and the team will fix it.</p>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content" id="dashboard">
+
+            <!-- TOP HEADER -->
+            <header class="top-header">
+
+                <div>
+                    <h1>Maintenance Dashboard</h1>
+                    <p>Track and update campus repair requests</p>
+                </div>
+
+                <div class="header-actions">
+
+                    <div class="search-box">
+                        <span>⌕</span>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Search requests"
+                        >
+                    </div>
+
+                    <button class="primary-btn" id="newRequestBtn">
+                        + New request
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD STATISTICS -->
+            <section class="stats-grid" id="reports">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total requests</span>
+                        <div class="stat-icon purple-icon">☷</div>
+                    </div>
+
+                    <h2 id="totalCount">0</h2>
+
+                    <div class="progress-track">
+                        <div class="progress-fill total-fill" id="totalBar"></div>
+                    </div>
+
+                    <p>All requests so far</p>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Open</span>
+                        <div class="stat-icon blue-icon">ⓘ</div>
+                    </div>
+
+                    <h2 id="openCount">0</h2>
+
+                    <div class="progress-track">
+                        <div class="progress-fill open-fill" id="openBar"></div>
+                    </div>
+
+                    <p>Waiting for action</p>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>In progress</span>
+                        <div class="stat-icon orange-icon">◷</div>
+                    </div>
+
+                    <h2 id="progressCount">0</h2>
+
+                    <div class="progress-track">
+                        <div class="progress-fill progress-fill-orange"
+                             id="progressBar"></div>
+                    </div>
+
+                    <p>Being fixed now</p>
+                </div>
+
+
+                <div class="stat-card resolved-card">
+                    <div class="stat-top">
+                        <span>Resolved</span>
+                        <div class="stat-icon green-icon">✓</div>
+                    </div>
+
+                    <h2 id="resolvedCount">0</h2>
+
+                    <div class="progress-track">
+                        <div class="progress-fill resolved-fill"
+                             id="resolvedBar"></div>
+                    </div>
+
+                    <p>Completed</p>
+                </div>
+
+            </section>
+
+
+            <!-- REQUESTS TABLE -->
+            <section class="requests-card" id="requests">
+
+                <div class="table-header">
+
+                    <h2>Recent requests</h2>
+
+                    <div class="filter-buttons">
+
+                        <button class="filter-btn active"
+                                data-status="all">All</button>
+
+                        <button class="filter-btn"
+                                data-status="open">Open</button>
+
+                        <button class="filter-btn"
+                                data-status="in_progress">In progress</button>
+
+                        <button class="filter-btn"
+                                data-status="resolved">Resolved</button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Location</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="requestTable">
+
+                        </tbody>
+
+                    </table>
+
+                    <div class="empty-state" id="emptyMessage">
+                        No maintenance requests found.
+                    </div>
+
+                </div>
+
+            </section>
+
+            <p class="page-message" id="message"></p>
+
+        </main>
+
+    </div>
+
+
+    <!-- NEW REQUEST MODAL -->
+    <div class="modal-overlay" id="requestModal">
+
+        <div class="modal">
+
+            <div class="modal-header">
+                <div>
+                    <h2>New maintenance request</h2>
+                    <p>Enter the details of the campus issue.</p>
+                </div>
+
+                <button class="close-btn" id="closeRequestModal">×</button>
+            </div>
+
+            <form id="requestForm">
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+
+                    <input
+                        type="text"
+                        id="location"
+                        placeholder="Example: Block B, Room 204"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Problem description</label>
+
+                    <textarea
+                        id="description"
+                        placeholder="Describe the maintenance problem..."
+                        maxlength="255"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn"
+                            id="cancelRequest">Cancel</button>
+
+                    <button type="submit" class="primary-btn">
+                        Submit request
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- UPDATE STATUS MODAL -->
+    <div class="modal-overlay" id="statusModal">
+
+        <div class="modal status-modal">
+
+            <div class="modal-header">
+                <div>
+                    <h2>Update request status</h2>
+                    <p id="statusRequestInfo">Change the current status.</p>
+                </div>
+
+                <button class="close-btn" id="closeStatusModal">×</button>
+            </div>
+
+            <form id="statusForm">
+
+                <label for="newStatus">Select status</label>
+
+                <select id="newStatus">
+                    <option value="open">Open</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn"
+                            id="cancelStatus">Cancel</button>
+
+                    <button type="submit" class="primary-btn">
+                        Update status
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <script src="{{ url_for('static', filename='JS/script.js') }}"></script>
+
+</body>
+</html>
